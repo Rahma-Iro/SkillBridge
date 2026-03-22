@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillBridge — Learn Practical Skills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-brand">
+      <span class="brand-icon">🎓</span>
+      <span class="brand-name">SkillBridge</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="nav-link" data-t="nav_home">Home</a></li>
+      <li><a href="#courses" class="nav-link" data-t="nav_courses">Courses</a></li>
+      <li><a href="#mentors" class="nav-link" data-t="nav_mentors">Mentors</a></li>
+      <li><a href="pages/chat.html" class="nav-link" data-t="nav_chat">AI Assistant</a></li>
+      <li><a href="pages/dashboard.html" class="nav-link nav-dashboard" id="nav_dashboard" style="display:none" data-t="nav_dashboard">My Courses</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+      <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-pattern"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">🇳🇬 Northern Nigeria's #1 Vocational Platform</div>
+      <h1 class="hero-title" data-t="hero_title">Learn Practical Skills.<br>Change Your Life.</h1>
+      <p class="hero-subtitle" data-t="hero_subtitle">Quality vocational training for traders, students, and educators in Northern Nigeria.</p>
+      <div class="hero-cta">
+        <a href="#courses" class="btn btn-primary btn-lg" data-t="hero_start">Start Learning</a>
+        <a href="#mentors" class="btn btn-outline-white btn-lg" data-t="hero_find">Find a Mentor</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="hero-stat-num" data-t="hero_stat1_num">3,600+</span>
+          <span class="hero-stat-label" data-t="hero_stat1_label">Active Learners</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" data-t="hero_stat2_num">6</span>
+          <span class="hero-stat-label" data-t="hero_stat2_label">Expert Mentors</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" data-t="hero_stat3_num">6</span>
+          <span class="hero-stat-label" data-t="hero_stat3_label">Courses</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-stat-num" data-t="hero_stat4_num">4</span>
+          <span class="hero-stat-label" data-t="hero_stat4_label">UN SDG Goals</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-float card-1">
+        <span class="hc-emoji">🪓</span>
+        <div>
+          <div class="hc-title">Carpentry Basics</div>
+          <div class="hc-sub">4 Weeks · Free</div>
+        </div>
+      </div>
+      <div class="hero-card-float card-2">
+        <span class="hc-emoji">📱</span>
+        <div>
+          <div class="hc-title">Phone Repair</div>
+          <div class="hc-sub">734 learners enrolled</div>
+        </div>
+      </div>
+      <div class="hero-card-float card-3">
+        <span class="hc-emoji">💻</span>
+        <div>
+          <div class="hc-title">Digital Skills</div>
+          <div class="hc-sub">Certificate Included ✓</div>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <span class="badge-num">100%</span>
+        <span class="badge-label">Free</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section class="section" id="courses">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">📚 What We Offer</div>
+      <h2 class="section-title" data-t="courses_title">Available Courses</h2>
+      <p class="section-subtitle" data-t="courses_subtitle">Free, practical, and certified vocational training.</p>
+    </div>
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>
+</section>
+
+<!-- MENTORS -->
+<section class="section section-alt" id="mentors">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow">👨‍🏫 Who's Teaching</div>
+      <h2 class="section-title" data-t="mentors_title">Expert Mentors</h2>
+      <p class="section-subtitle" data-t="mentors_subtitle">Learn from experienced professionals who have mastered their craft.</p>
+    </div>
+    <div class="mentors-grid" id="mentorsGrid"></div>
+  </div>
+</section>
+
+<!-- SDG SECTION -->
+<section class="section sdg-section" id="sdg">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-eyebrow" data-t="sdg_eyebrow">Global Impact</div>
+      <h2 class="section-title" data-t="sdg_title">Aligned with UN Sustainable Development Goals</h2>
+      <p class="section-subtitle" data-t="sdg_subtitle">SkillBridge directly supports global sustainability targets through practical skill training in Northern Nigeria.</p>
+    </div>
+    <div class="sdg-grid" id="sdgGrid"></div>
+    <p class="sdg-note" data-t="sdg_note">Every course on SkillBridge contributes to at least one SDG.</p>
+  </div>
+</section>
+
+<!-- AI ASSISTANT CTA -->
+<section class="section cta-section">
+  <div class="container">
+    <div class="cta-card">
+      <div class="cta-icon">🤖</div>
+      <h2 class="cta-title">Have Questions? Ask SkillBot</h2>
+      <p class="cta-text">Our AI assistant powered by Gemini can help you choose the right course, learn about mentors, and plan your career path — in English or Hausa.</p>
+      <a href="pages/chat.html" class="btn btn-primary btn-lg">Chat with SkillBot</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">🎓 SkillBridge</div>
+        <p class="footer-tagline" data-t="footer_about">Empowering learners across Northern Nigeria.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-link" aria-label="Facebook">f</a>
+          <a href="#" class="social-link" aria-label="Twitter">t</a>
+          <a href="#" class="social-link" aria-label="Instagram">in</a>
+          <a href="https://wa.me/2347000000000" class="social-link" aria-label="WhatsApp">w</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-heading" data-t="footer_links">Quick Links</h4>
+        <ul class="footer-links-list">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#courses">Courses</a></li>
+          <li><a href="#mentors">Mentors</a></li>
+          <li><a href="pages/chat.html">AI Assistant</a></li>
+          <li><a href="pages/dashboard.html">My Dashboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-heading">Courses</h4>
+        <ul class="footer-links-list" id="footerCourseList"></ul>
+      </div>
+      <div class="footer-col">
+        <h4 class="footer-heading" data-t="footer_contact">Contact</h4>
+        <ul class="footer-contact-list">
+          <li>📧 info@skillbridge.ng</li>
+          <li>📞 +234 700 000 0000</li>
+          <li>📍 Kano, Northern Nigeria</li>
+          <li>⏰ Mon–Sat, 8am–6pm</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-t="footer_copyright">© 2026 SkillBridge. Northern Nigeria.</span>
+      <span>Built for <strong>3MTT Nigeria</strong> 🇳🇬</span>
+    </div>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// Language
+function setLanguage(lang) {
+  localStorage.setItem('currentLanguage', lang);
+  applyTranslations();
+}
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    const val = (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS['en'][key] || key;
+    el.textContent = val;
+  });
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = lang;
+}
+
+// Nav scroll
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Mobile menu
+function toggleMenu() {
+  const nav = document.getElementById('navLinks');
+  nav.classList.toggle('open');
+}
+
+// Stars helper
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  let s = '';
+  for (let i = 0; i < 5; i++) {
+    if (i < full) s += '<span class="star filled">★</span>';
+    else if (i === full && half) s += '<span class="star half">★</span>';
+    else s += '<span class="star empty">☆</span>';
+  }
+  return s;
+}
+
+// Render course cards
+function renderCourses() {
+  const grid = document.getElementById('coursesGrid');
+  if (!grid) return;
+  grid.innerHTML = COURSES.map(c => {
+    const mentor = MENTORS.find(m => m.id === c.mentor_id);
+    const enrolled = auth.isEnrolled(c.id);
+    return `
+    <div class="course-card" onclick="window.location='pages/course.html?id=${c.id}'">
+      <div class="course-card-header">
+        <span class="course-emoji">${c.emoji}</span>
+        <span class="course-difficulty diff-${c.difficulty.toLowerCase()}">${c.difficulty}</span>
+      </div>
+      <div class="course-card-body">
+        <h3 class="course-card-title">${c.title}</h3>
+        <p class="course-card-desc">${c.tagline}</p>
+        <div class="course-card-meta">
+          <span>⏱ ${c.duration}</span>
+          <span>👥 ${c.learners.toLocaleString()} learners</span>
+        </div>
+        <div class="course-card-rating">
+          ${renderStars(c.rating)}
+          <span class="rating-val">${c.rating}</span>
+          <span class="rating-count">(${c.reviews})</span>
+        </div>
+        ${mentor ? `<div class="course-card-mentor"><span class="mentor-avatar-sm">${mentor.emoji}</span> ${mentor.name}</div>` : ''}
+      </div>
+      <div class="course-card-footer">
+        <span class="course-price-tag">🎓 Free + Certificate</span>
+        <a href="pages/course.html?id=${c.id}" class="btn btn-sm ${enrolled ? 'btn-success' : 'btn-primary'}">
+          ${enrolled ? '✓ Enrolled' : 'Enroll Now'}
+        </a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Render mentor cards
+function renderMentors() {
+  const grid = document.getElementById('mentorsGrid');
+  if (!grid) return;
+  grid.innerHTML = MENTORS.map(m => `
+    <div class="mentor-card" onclick="window.location='pages/mentor.html?id=${m.id}'">
+      <div class="mentor-card-avatar">${m.emoji}</div>
+      <div class="mentor-card-body">
+        <h3 class="mentor-card-name">${m.name}</h3>
+        <p class="mentor-card-skill">${m.skill}</p>
+        <div class="mentor-card-stats">
+          <span>🎓 ${m.students} students</span>
+          <span>📅 ${m.experience}</span>
+        </div>
+        <div class="mentor-card-rating">
+          ${renderStars(m.rating)}
+          <span class="rating-val">${m.rating}</span>
+        </div>
+        <p class="mentor-card-tagline">"${m.tagline}"</p>
+      </div>
+      <div class="mentor-card-footer">
+        <a href="pages/mentor.html?id=${m.id}" class="btn btn-outline btn-sm">View Profile</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Render SDG
+function renderSDG() {
+  const grid = document.getElementById('sdgGrid');
+  if (!grid) return;
+  const sdgs = [
+    { num:1, icon:'🏠', title:'No Poverty', desc:'Eliminating poverty through practical skills and steady income.', color:'#E5243B' },
+    { num:4, icon:'📚', title:'Quality Education', desc:'Delivering accessible, certified vocational education for all.', color:'#C5192D' },
+    { num:8, icon:'💼', title:'Decent Work & Growth', desc:'Creating pathways to employment and entrepreneurship.', color:'#A21942' },
+    { num:13, icon:'🌱', title:'Climate Action', desc:'Teaching sustainable agriculture to protect our environment.', color:'#3F7E44' }
+  ];
+  grid.innerHTML = sdgs.map(s => `
+    <div class="sdg-card">
+      <div class="sdg-badge" style="background:${s.color}">SDG ${s.num}</div>
+      <div class="sdg-icon">${s.icon}</div>
+      <h3 class="sdg-title">${s.title}</h3>
+      <p class="sdg-desc">${s.desc}</p>
+    </div>
+  `).join('');
+}
+
+// Footer course list
+function renderFooterCourses() {
+  const list = document.getElementById('footerCourseList');
+  if (!list) return;
+  list.innerHTML = COURSES.map(c =>
+    `<li><a href="pages/course.html?id=${c.id}">${c.emoji} ${c.title}</a></li>`
+  ).join('');
+}
+
+// Smooth scroll for anchor links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  renderCourses();
+  renderMentors();
+  renderSDG();
+  renderFooterCourses();
+});
+</script>
+</body>
+</html>

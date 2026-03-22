@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mentor — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body>
+
+<nav class="navbar scrolled" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🎓</span><span class="brand-name">SkillBridge</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html" class="nav-link" data-t="nav_home">Home</a></li>
+      <li><a href="../index.html#courses" class="nav-link" data-t="nav_courses">Courses</a></li>
+      <li><a href="../index.html#mentors" class="nav-link active" data-t="nav_mentors">Mentors</a></li>
+      <li><a href="chat.html" class="nav-link" data-t="nav_chat">AI Assistant</a></li>
+      <li><a href="dashboard.html" class="nav-link nav-dashboard" id="nav_dashboard" style="display:none" data-t="nav_dashboard">My Courses</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- MENTOR HERO -->
+<section class="mentor-hero" id="mentorHero">
+  <div class="container">
+    <a href="../index.html#mentors" class="back-link">← Back to Mentors</a>
+    <div class="mentor-hero-inner">
+      <div class="mentor-avatar-wrap">
+        <div class="mentor-avatar" id="mentorEmoji">👨‍🏫</div>
+        <div class="mentor-badge-rating" id="heroBadgeRating"></div>
+      </div>
+      <div class="mentor-hero-info">
+        <div class="mentor-hero-eyebrow" id="mentorSkill">Expert</div>
+        <h1 class="mentor-hero-name" id="mentorName">Loading...</h1>
+        <p class="mentor-hero-tagline" id="mentorTagline"></p>
+        <div class="mentor-hero-stats" id="mentorHeroStats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- MESSAGE MODAL -->
+<div class="modal" id="msgModal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 class="modal-title" data-t="contact_direct">Send a Message</h2>
+    <p class="modal-subtitle">Your message will be forwarded to the mentor.</p>
+    <div class="modal-form">
+      <div class="form-group">
+        <label data-t="modal_name">Your Name</label>
+        <input type="text" id="modalName" class="form-input" placeholder="Enter your name"/>
+      </div>
+      <div class="form-group">
+        <label data-t="modal_email">Your Email</label>
+        <input type="email" id="modalEmail" class="form-input" placeholder="Enter your email"/>
+      </div>
+      <div class="form-group">
+        <label data-t="modal_message">Message</label>
+        <textarea id="modalMsg" class="form-input form-textarea" rows="4" placeholder="Write your message here..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()" data-t="modal_cancel">Cancel</button>
+        <button class="btn btn-primary" onclick="sendMessage()" data-t="modal_send">Send Message</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="mentor-content-wrap">
+  <div class="container mentor-content-grid">
+    <!-- Left/Main -->
+    <div class="mentor-main">
+
+      <!-- About -->
+      <section class="mentor-section" id="secAbout">
+        <h2 class="mentor-section-title" data-t="mentor_about">About</h2>
+        <p class="mentor-bio-text" id="mentorBio"></p>
+        <div class="specialties-wrap" id="specialtiesWrap"></div>
+      </section>
+
+      <!-- Courses Taught -->
+      <section class="mentor-section" id="secCourses">
+        <h2 class="mentor-section-title" data-t="mentor_teaches">Courses by This Mentor</h2>
+        <div class="mentor-courses-grid" id="mentorCoursesGrid"></div>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="mentor-section" id="secTestimonials">
+        <h2 class="mentor-section-title" data-t="mentor_testimonials">Student Testimonials</h2>
+        <div class="testimonials-grid" id="testimonialsGrid"></div>
+      </section>
+
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="mentor-sidebar">
+
+      <!-- Rating Widget -->
+      <div class="sidebar-card rating-widget-card">
+        <h3 class="sidebar-card-title" data-t="rate_mentor">Rate This Mentor</h3>
+        <div class="global-rating" id="globalRating"></div>
+        <div class="rating-widget" id="ratingWidget">
+          <p class="rating-prompt" data-t="your_rating">Your Rating</p>
+          <div class="stars-input" id="starsInput">
+            <span class="star-btn" data-val="1" onclick="setRating(1)">★</span>
+            <span class="star-btn" data-val="2" onclick="setRating(2)">★</span>
+            <span class="star-btn" data-val="3" onclick="setRating(3)">★</span>
+            <span class="star-btn" data-val="4" onclick="setRating(4)">★</span>
+            <span class="star-btn" data-val="5" onclick="setRating(5)">★</span>
+          </div>
+          <button class="btn btn-primary btn-sm btn-block mt-8" onclick="submitRating()" data-t="submit_rating">Submit Rating</button>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="sidebar-card contact-card">
+        <h3 class="sidebar-card-title" data-t="mentor_contact">Contact Mentor</h3>
+        <div id="contactMethods"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="footer-mini">
+  <div class="container">
+    <span>© 2026 SkillBridge</span>
+    <a href="../index.html">← Back to Home</a>
+  </div>
+</footer>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  let s = '';
+  for (let i = 0; i < 5; i++) {
+    if (i < full) s += '<span class="star filled">★</span>';
+    else if (i === full && half) s += '<span class="star half">★</span>';
+    else s += '<span class="star empty">☆</span>';
+  }
+  return s;
+}
+
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + (type || 'success');
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+let currentMentorId = null;
+let selectedRating = 0;
+
+function setRating(val) {
+  selectedRating = val;
+  document.querySelectorAll('.star-btn').forEach((s, i) => {
+    s.classList.toggle('active', i < val);
+  });
+}
+
+function submitRating() {
+  if (!auth.isAuthenticated()) {
+    showToast(t('login_to_rate'), 'warning');
+    setTimeout(() => window.location.href = 'login.html', 1500);
+    return;
+  }
+  if (!selectedRating) { showToast('Please select a star rating first.', 'warning'); return; }
+  const ratings = JSON.parse(localStorage.getItem('sb_ratings') || '{}');
+  const user = auth.getCurrentUser();
+  if (!ratings[currentMentorId]) ratings[currentMentorId] = {};
+  ratings[currentMentorId][user.id] = selectedRating;
+  localStorage.setItem('sb_ratings', JSON.stringify(ratings));
+  showToast(t('rating_thanks'), 'success');
+  document.getElementById('ratingWidget').innerHTML = `<div class="rating-submitted">✓ Thank you! You rated ${selectedRating}/5 ★</div>`;
+}
+
+function openModal() { document.getElementById('msgModal').classList.add('open'); }
+function closeModal() { document.getElementById('msgModal').classList.remove('open'); }
+
+function sendMessage() {
+  const name = document.getElementById('modalName').value.trim();
+  const email = document.getElementById('modalEmail').value.trim();
+  const msg = document.getElementById('modalMsg').value.trim();
+  if (!name || !msg) { showToast('Please fill in your name and message.', 'warning'); return; }
+  closeModal();
+  showToast(t('message_sent'), 'success');
+}
+
+function loadMentor() {
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get('id'));
+  const mentor = MENTORS.find(m => m.id === id);
+  if (!mentor) { document.getElementById('mentorName').textContent = 'Mentor not found'; return; }
+
+  currentMentorId = mentor.id;
+  document.title = mentor.name + ' — SkillBridge';
+
+  document.getElementById('mentorEmoji').textContent = mentor.emoji;
+  document.getElementById('mentorSkill').textContent = mentor.skill;
+  document.getElementById('mentorName').textContent = mentor.name;
+  document.getElementById('mentorTagline').textContent = '"' + mentor.tagline + '"';
+
+  document.getElementById('heroBadgeRating').innerHTML = `${renderStars(mentor.rating)} <strong>${mentor.rating}</strong>`;
+
+  document.getElementById('mentorHeroStats').innerHTML = `
+    <div class="hero-stat-item"><span class="stat-num">${mentor.experience}</span><span class="stat-label">Experience</span></div>
+    <div class="hero-stat-item"><span class="stat-num">${mentor.students}</span><span class="stat-label">Students Trained</span></div>
+    <div class="hero-stat-item"><span class="stat-num">${mentor.rating}★</span><span class="stat-label">Rating (${mentor.ratingCount})</span></div>
+    <div class="hero-stat-item"><span class="stat-num">📍</span><span class="stat-label">${mentor.location}</span></div>
+  `;
+
+  // Bio & specialties
+  document.getElementById('mentorBio').textContent = mentor.bio;
+  document.getElementById('specialtiesWrap').innerHTML = `
+    <h3 class="specialties-heading">Specialties</h3>
+    <div class="specialties-list">${mentor.specialties.map(s => `<span class="specialty-tag">${s}</span>`).join('')}</div>
+  `;
+
+  // Courses
+  const mentorCourses = COURSES.filter(c => mentor.courses.includes(c.id));
+  document.getElementById('mentorCoursesGrid').innerHTML = mentorCourses.map(c => `
+    <div class="mentor-course-card" onclick="window.location='course.html?id=${c.id}'">
+      <div class="mc-emoji">${c.emoji}</div>
+      <div class="mc-info">
+        <h4 class="mc-title">${c.title}</h4>
+        <p class="mc-meta">${c.duration} · ${c.difficulty} · ${c.learners.toLocaleString()} learners</p>
+        <div class="mc-rating">${renderStars(c.rating)} ${c.rating}</div>
+      </div>
+      <a href="course.html?id=${c.id}" class="btn btn-primary btn-sm">View Course</a>
+    </div>
+  `).join('');
+
+  // Testimonials
+  document.getElementById('testimonialsGrid').innerHTML = mentor.testimonials.map(t => `
+    <div class="testimonial-card">
+      <div class="testimonial-stars">${renderStars(5)}</div>
+      <p class="testimonial-text">"${t.text}"</p>
+      <div class="testimonial-author">
+        <span class="testimonial-name">${t.name}</span>
+        <span class="testimonial-loc">📍 ${t.location}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Global rating display
+  document.getElementById('globalRating').innerHTML = `
+    <div class="global-rating-display">
+      <span class="global-rating-num">${mentor.rating}</span>
+      <div>${renderStars(mentor.rating)}</div>
+      <span class="global-rating-count">${mentor.ratingCount} reviews</span>
+    </div>
+  `;
+
+  // Check if user already rated
+  const ratings = JSON.parse(localStorage.getItem('sb_ratings') || '{}');
+  const user = auth.getCurrentUser();
+  if (user && ratings[mentor.id] && ratings[mentor.id][user.id]) {
+    const prev = ratings[mentor.id][user.id];
+    document.getElementById('ratingWidget').innerHTML = `<div class="rating-submitted">✓ You rated this mentor ${prev}/5 ★</div>`;
+  }
+
+  // Contact methods
+  document.getElementById('contactMethods').innerHTML = `
+    <a href="tel:${mentor.phone}" class="contact-method">
+      <span class="cm-icon">📞</span>
+      <div class="cm-info"><span class="cm-label">Phone</span><span class="cm-value">${mentor.phone}</span></div>
+    </a>
+    <a href="mailto:${mentor.email}" class="contact-method">
+      <span class="cm-icon">📧</span>
+      <div class="cm-info"><span class="cm-label">Email</span><span class="cm-value">${mentor.email}</span></div>
+    </a>
+    <a href="https://wa.me/${mentor.phone.replace(/\D/g,'')}" target="_blank" class="contact-method whatsapp">
+      <span class="cm-icon">💬</span>
+      <div class="cm-info"><span class="cm-label">WhatsApp</span><span class="cm-value">Chat Now</span></div>
+    </a>
+    <button class="contact-method direct-msg" onclick="openModal()">
+      <span class="cm-icon">✉️</span>
+      <div class="cm-info"><span class="cm-label">Platform Message</span><span class="cm-value">Send Message</span></div>
+    </button>
+  `;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  loadMentor();
+});
+</script>
+</body>
+</html>

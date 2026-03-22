@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Course — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="navbar scrolled" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand">
+      <span class="brand-icon">🎓</span>
+      <span class="brand-name">SkillBridge</span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html" class="nav-link" data-t="nav_home">Home</a></li>
+      <li><a href="../index.html#courses" class="nav-link" data-t="nav_courses">Courses</a></li>
+      <li><a href="../index.html#mentors" class="nav-link" data-t="nav_mentors">Mentors</a></li>
+      <li><a href="chat.html" class="nav-link" data-t="nav_chat">AI Assistant</a></li>
+      <li><a href="dashboard.html" class="nav-link nav-dashboard" id="nav_dashboard" style="display:none" data-t="nav_dashboard">My Courses</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- COURSE HERO -->
+<section class="course-hero" id="courseHero">
+  <div class="container">
+    <div class="course-hero-grid">
+      <div class="course-hero-info">
+        <div class="breadcrumb">
+          <a href="../index.html">Home</a> /
+          <a href="../index.html#courses" data-t="nav_courses">Courses</a> /
+          <span id="breadcrumbTitle">Course</span>
+        </div>
+        <div class="course-hero-emoji" id="courseEmoji">📚</div>
+        <h1 class="course-hero-title" id="courseTitle">Loading...</h1>
+        <p class="course-hero-tagline" id="courseTagline"></p>
+        <div class="course-hero-meta" id="courseHeroMeta"></div>
+        <div class="course-hero-rating" id="courseHeroRating"></div>
+        <div class="course-sdg-tags" id="courseSdgTags"></div>
+      </div>
+      <!-- Enroll Card -->
+      <div class="enroll-card" id="enrollCard">
+        <div class="enroll-card-emoji" id="enrollEmoji">📚</div>
+        <div class="enroll-card-price">
+          <span class="price-tag" data-t="course_price">Free</span>
+          <span class="price-badge">🎓 + Certificate</span>
+        </div>
+        <div class="enroll-card-rating" id="enrollRating"></div>
+        <div class="enroll-actions" id="enrollActions"></div>
+        <div class="enroll-meta" id="enrollMeta"></div>
+        <div class="enroll-includes">
+          <div class="enroll-include-item">✅ Free access forever</div>
+          <div class="enroll-include-item">📄 Certificate of Completion</div>
+          <div class="enroll-include-item">📱 Mobile-friendly</div>
+          <div class="enroll-include-item">🤝 Mentor support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<!-- COURSE CONTENT -->
+<section class="course-content-section">
+  <div class="container course-content-grid">
+    <div class="course-main">
+      <!-- Tabs -->
+      <div class="course-tabs">
+        <button class="tab-btn active" onclick="switchTab('overview', this)" data-t="course_about">Overview</button>
+        <button class="tab-btn" onclick="switchTab('curriculum', this)" data-t="course_curriculum">Curriculum</button>
+        <button class="tab-btn" onclick="switchTab('instructor', this)" data-t="course_mentor_heading">Instructor</button>
+      </div>
+
+      <!-- Overview Tab -->
+      <div class="tab-pane active" id="tab-overview">
+        <div class="course-section-block">
+          <h2 class="course-section-heading" data-t="course_about">About This Course</h2>
+          <p class="course-full-description" id="courseDescription"></p>
+        </div>
+        <div class="course-section-block">
+          <h2 class="course-section-heading" data-t="course_outcomes">What You'll Learn</h2>
+          <div class="outcomes-grid" id="outcomesGrid"></div>
+        </div>
+      </div>
+
+      <!-- Curriculum Tab -->
+      <div class="tab-pane" id="tab-curriculum">
+        <div class="course-section-block">
+          <h2 class="course-section-heading" data-t="course_curriculum">Curriculum</h2>
+          <div class="curriculum-list" id="curriculumList"></div>
+        </div>
+      </div>
+
+      <!-- Instructor Tab -->
+      <div class="tab-pane" id="tab-instructor">
+        <div class="course-section-block">
+          <h2 class="course-section-heading" data-t="course_mentor_heading">Your Instructor</h2>
+          <div id="instructorCard"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky sidebar (desktop only, mirrors enroll card) -->
+    <div class="course-sidebar-sticky">
+      <div class="enroll-card" id="enrollCardSide">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer-mini">
+  <div class="container">
+    <span>© 2026 SkillBridge</span>
+    <a href="../index.html">← Back to Home</a>
+  </div>
+</footer>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  const half = rating % 1 >= 0.5;
+  let s = '';
+  for (let i = 0; i < 5; i++) {
+    if (i < full) s += '<span class="star filled">★</span>';
+    else if (i === full && half) s += '<span class="star half">★</span>';
+    else s += '<span class="star empty">☆</span>';
+  }
+  return s;
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + (type || 'success');
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 3500);
+}
+
+function buildEnrollCard(course, containerEl) {
+  const enrolled = auth.isEnrolled(course.id);
+  containerEl.innerHTML = `
+    <div class="enroll-card-emoji">${course.emoji}</div>
+    <div class="enroll-card-price">
+      <span class="price-tag">Free</span>
+      <span class="price-badge">🎓 + Certificate</span>
+    </div>
+    <div class="enroll-card-rating">
+      ${renderStars(course.rating)}
+      <span class="rating-val">${course.rating}</span>
+      <span class="rating-count">(${course.reviews} reviews)</span>
+    </div>
+    <div class="enroll-actions">
+      ${enrolled
+        ? `<button class="btn btn-success btn-block" disabled>✓ Already Enrolled</button>
+           <a href="dashboard.html" class="btn btn-outline btn-block mt-8" data-t="view_dashboard">Go to Dashboard</a>`
+        : `<button class="btn btn-primary btn-block" onclick="handleEnroll(${course.id})">Enroll Now — Free</button>`
+      }
+    </div>
+    <div class="enroll-includes mt-16">
+      <div class="enroll-include-item">✅ Free access forever</div>
+      <div class="enroll-include-item">📄 Certificate of Completion</div>
+      <div class="enroll-include-item">📱 Mobile-friendly</div>
+      <div class="enroll-include-item">🤝 Mentor support</div>
+    </div>
+  `;
+}
+
+function handleEnroll(courseId) {
+  if (!auth.isAuthenticated()) {
+    showToast(t('login_to_enroll'), 'warning');
+    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+    return;
+  }
+  const res = auth.enrollCourse(courseId);
+  if (res.success) {
+    showToast(t('enroll_success'), 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 2000);
+  }
+}
+
+function loadCourse() {
+  const params = new URLSearchParams(window.location.search);
+  const id = parseInt(params.get('id'));
+  const course = COURSES.find(c => c.id === id);
+  if (!course) { document.getElementById('courseTitle').textContent = 'Course not found'; return; }
+
+  document.title = course.title + ' — SkillBridge';
+  const mentor = MENTORS.find(m => m.id === course.mentor_id);
+
+  // Hero
+  document.getElementById('breadcrumbTitle').textContent = course.title;
+  document.getElementById('courseEmoji').textContent = course.emoji;
+  document.getElementById('courseTitle').textContent = course.title;
+  document.getElementById('courseTagline').textContent = course.tagline;
+
+  document.getElementById('courseHeroMeta').innerHTML = `
+    <span class="meta-pill">⏱ ${course.duration}</span>
+    <span class="meta-pill diff-${course.difficulty.toLowerCase()}">${course.difficulty}</span>
+    <span class="meta-pill">👥 ${course.learners.toLocaleString()} learners</span>
+    <span class="meta-pill">🌐 ${course.language}</span>
+    ${course.certificate ? '<span class="meta-pill cert-pill">🎓 Certificate</span>' : ''}
+  `;
+
+  document.getElementById('courseHeroRating').innerHTML = `
+    ${renderStars(course.rating)}
+    <span class="rating-val">${course.rating}</span>
+    <span class="rating-count">(${course.reviews} reviews)</span>
+  `;
+
+  // SDG tags
+  if (course.sdg && COURSE_SDG_MAPPING) {
+    document.getElementById('courseSdgTags').innerHTML = course.sdg.map(s => {
+      const sdg = COURSE_SDG_MAPPING[s];
+      return sdg ? `<span class="sdg-tag" style="background:${sdg.color}20;color:${sdg.color};border-color:${sdg.color}40">SDG ${s}: ${sdg.title}</span>` : '';
+    }).join('');
+  }
+
+  // Enroll card (hero)
+  buildEnrollCard(course, document.getElementById('enrollCard'));
+  // Enroll card (sidebar)
+  buildEnrollCard(course, document.getElementById('enrollCardSide'));
+
+  // Description
+  document.getElementById('courseDescription').textContent = course.fullDescription;
+
+  // Outcomes
+  document.getElementById('outcomesGrid').innerHTML = course.outcomes.map(o =>
+    `<div class="outcome-item"><span class="outcome-check">✓</span><span>${o}</span></div>`
+  ).join('');
+
+  // Curriculum
+  document.getElementById('curriculumList').innerHTML = course.curriculum.map((week, i) => `
+    <div class="curriculum-week ${i === 0 ? 'open' : ''}" id="week-${i}">
+      <div class="curriculum-week-header" onclick="toggleWeek(${i})">
+        <div class="week-label">
+          <span class="week-num">Week ${week.week}</span>
+          <span class="week-title">${week.title}</span>
+        </div>
+        <div class="week-meta">
+          <span>${week.lessons.length} lessons</span>
+          <span class="week-toggle">▼</span>
+        </div>
+      </div>
+      <div class="curriculum-week-body">
+        ${week.lessons.map(l => `<div class="lesson-item"><span class="lesson-icon">▶</span> ${l}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  // Instructor card
+  if (mentor) {
+    document.getElementById('instructorCard').innerHTML = `
+      <div class="instructor-card">
+        <div class="instructor-avatar">${mentor.emoji}</div>
+        <div class="instructor-info">
+          <h3 class="instructor-name">${mentor.name}</h3>
+          <p class="instructor-skill">${mentor.skill}</p>
+          <div class="instructor-stats">
+            <span>📅 ${mentor.experience}</span>
+            <span>👥 ${mentor.students} students</span>
+            <span>${renderStars(mentor.rating)} ${mentor.rating}</span>
+          </div>
+          <p class="instructor-bio">${mentor.bio}</p>
+          <a href="mentor.html?id=${mentor.id}" class="btn btn-outline btn-sm">View Full Profile →</a>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function toggleWeek(i) {
+  const el = document.getElementById('week-' + i);
+  el.classList.toggle('open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  loadCourse();
+});
+</script>
+</body>
+</html>

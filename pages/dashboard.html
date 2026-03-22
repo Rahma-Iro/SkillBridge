@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Dashboard — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body>
+
+<nav class="navbar scrolled" id="navbar">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🎓</span><span class="brand-name">SkillBridge</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html" class="nav-link" data-t="nav_home">Home</a></li>
+      <li><a href="../index.html#courses" class="nav-link" data-t="nav_courses">Courses</a></li>
+      <li><a href="../index.html#mentors" class="nav-link" data-t="nav_mentors">Mentors</a></li>
+      <li><a href="chat.html" class="nav-link" data-t="nav_chat">AI Assistant</a></li>
+      <li><a href="dashboard.html" class="nav-link active nav-dashboard" id="nav_dashboard" data-t="nav_dashboard">My Courses</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<main class="dashboard-main">
+  <div class="container">
+    <div id="dashboardContent"></div>
+  </div>
+</main>
+
+<footer class="footer-mini">
+  <div class="container">
+    <span>© 2026 SkillBridge</span>
+    <a href="../index.html">← Home</a>
+  </div>
+</footer>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function renderStars(rating) {
+  const full = Math.floor(rating);
+  let s = '';
+  for (let i = 0; i < 5; i++) s += i < full ? '<span class="star filled">★</span>' : '<span class="star empty">☆</span>';
+  return s;
+}
+
+function renderLearnerDashboard(user, enrolledIds) {
+  const courses = COURSES.filter(c => enrolledIds.includes(c.id));
+  const name = user ? user.name : 'Demo User';
+
+  return `
+    <div class="dashboard-banner learner-banner">
+      <div class="db-banner-info">
+        <div class="db-avatar">👤</div>
+        <div>
+          <h1 class="db-welcome">${t('dashboard_welcome')}, <span>${name}</span>!</h1>
+          <p class="db-subtitle">${enrolledIds.length} ${t('courses_enrolled_count')}</p>
+        </div>
+      </div>
+      <a href="../index.html#courses" class="btn btn-primary">${t('enroll_more')}</a>
+    </div>
+
+    <div class="dashboard-section-title">${t('dashboard_enrolled')}</div>
+
+    ${courses.length === 0 ? `
+      <div class="dashboard-empty">
+        <div class="empty-icon">📚</div>
+        <h3>${t('dashboard_empty')}</h3>
+        <p>${t('dashboard_empty_sub')}</p>
+        <a href="../index.html#courses" class="btn btn-primary">${t('browse_courses')}</a>
+      </div>
+    ` : `
+      <div class="dashboard-courses-grid">
+        ${courses.map(c => {
+          const mentor = MENTORS.find(m => m.id === c.mentor_id);
+          const progress = Math.floor(Math.random() * 40) + 20; // demo progress
+          return `
+          <div class="dashboard-course-card">
+            <div class="dcc-header">
+              <span class="dcc-emoji">${c.emoji}</span>
+              <span class="dcc-diff diff-${c.difficulty.toLowerCase()}">${c.difficulty}</span>
+            </div>
+            <div class="dcc-body">
+              <h3 class="dcc-title">${c.title}</h3>
+              <p class="dcc-tagline">${c.tagline}</p>
+              <div class="progress-wrap">
+                <div class="progress-label">
+                  <span>${t('progress')}</span>
+                  <span>${progress}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${progress}%"></div></div>
+              </div>
+              ${mentor ? `<div class="dcc-mentor"><span>${mentor.emoji}</span> ${mentor.name}</div>` : ''}
+            </div>
+            <div class="dcc-footer">
+              <a href="course.html?id=${c.id}" class="btn btn-primary btn-sm">${t('continue_learning')}</a>
+              ${mentor ? `<a href="mentor.html?id=${mentor.id}" class="btn btn-outline btn-sm">${t('contact_instructor')}</a>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `}
+  `;
+}
+
+function renderTeacherDashboard(user) {
+  const teachingIds = user.teachingCourses || [];
+  const courses = COURSES.filter(c => teachingIds.includes(c.id));
+  const totalStudents = courses.reduce((sum, c) => sum + c.learners, 0);
+
+  return `
+    <div class="dashboard-banner teacher-banner">
+      <div class="db-banner-info">
+        <div class="db-avatar">👨‍🏫</div>
+        <div>
+          <h1 class="db-welcome">${t('dashboard_teacher')}</h1>
+          <p class="db-subtitle">${t('dashboard_welcome')}, ${user.name}!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="teacher-stat-grid">
+      <div class="teacher-stat-card">
+        <span class="ts-icon">📚</span>
+        <span class="ts-num">${courses.length}</span>
+        <span class="ts-label">${t('dashboard_teacher_courses')}</span>
+      </div>
+      <div class="teacher-stat-card">
+        <span class="ts-icon">👥</span>
+        <span class="ts-num">${totalStudents.toLocaleString()}</span>
+        <span class="ts-label">${t('dashboard_total_students')}</span>
+      </div>
+      <div class="teacher-stat-card">
+        <span class="ts-icon">⭐</span>
+        <span class="ts-num">4.9</span>
+        <span class="ts-label">Avg Rating</span>
+      </div>
+      <div class="teacher-stat-card">
+        <span class="ts-icon">🎓</span>
+        <span class="ts-num">${Math.floor(totalStudents * 0.7)}</span>
+        <span class="ts-label">Certificates Issued</span>
+      </div>
+    </div>
+
+    <div class="dashboard-section-title">${t('dashboard_teacher_courses')}</div>
+
+    ${courses.length === 0 ? `
+      <div class="dashboard-empty">
+        <h3>${t('dashboard_no_courses')}</h3>
+        <a href="../index.html" class="btn btn-primary">Go Home</a>
+      </div>
+    ` : `
+      <div class="dashboard-courses-grid">
+        ${courses.map(c => `
+          <div class="dashboard-course-card teacher-course-card">
+            <div class="dcc-header">
+              <span class="dcc-emoji">${c.emoji}</span>
+              <span class="dcc-diff diff-${c.difficulty.toLowerCase()}">${c.difficulty}</span>
+            </div>
+            <div class="dcc-body">
+              <h3 class="dcc-title">${c.title}</h3>
+              <p class="dcc-tagline">${c.tagline}</p>
+              <div class="teacher-course-stats">
+                <span>👥 ${c.learners.toLocaleString()} students</span>
+                <span>⭐ ${c.rating} (${c.reviews} reviews)</span>
+                <span>⏱ ${c.duration}</span>
+              </div>
+            </div>
+            <div class="dcc-footer">
+              <a href="course.html?id=${c.id}" class="btn btn-outline btn-sm">View Course</a>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `}
+  `;
+}
+
+function loadDashboard() {
+  let user = auth.getCurrentUser();
+  let enrolledIds = [];
+
+  if (!user) {
+    // Show demo learner view
+    user = { name: 'Demo User', type: 'learner', enrolledCourses: [1, 2, 4] };
+  }
+
+  enrolledIds = user.enrolledCourses || [];
+
+  const container = document.getElementById('dashboardContent');
+
+  if (user.type === 'teacher') {
+    container.innerHTML = renderTeacherDashboard(user);
+  } else {
+    container.innerHTML = renderLearnerDashboard(user, enrolledIds);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Show nav link always on dashboard
+  const navLink = document.getElementById('nav_dashboard');
+  if (navLink) navLink.style.display = 'inline-flex';
+  applyTranslations();
+  loadDashboard();
+});
+</script>
+</body>
+</html>

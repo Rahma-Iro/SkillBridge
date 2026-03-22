@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body class="chat-body">
+
+<nav class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🎓</span><span class="brand-name">SkillBridge</span></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html" class="nav-link" data-t="nav_home">Home</a></li>
+      <li><a href="../index.html#courses" class="nav-link" data-t="nav_courses">Courses</a></li>
+      <li><a href="../index.html#mentors" class="nav-link" data-t="nav_mentors">Mentors</a></li>
+      <li><a href="chat.html" class="nav-link active" data-t="nav_chat">AI Assistant</a></li>
+      <li><a href="dashboard.html" class="nav-link nav-dashboard" id="nav_dashboard" style="display:none" data-t="nav_dashboard">My Courses</a></li>
+    </ul>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+      <div id="authSection" class="auth-section"></div>
+      <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="chat-page">
+  <div class="chat-header-bar">
+    <div class="chat-header-info">
+      <div class="chat-bot-avatar">🤖</div>
+      <div>
+        <div class="chat-bot-name">SkillBot</div>
+        <div class="chat-bot-status">● Online — Powered by Gemini AI</div>
+      </div>
+    </div>
+    <div class="chat-header-actions">
+      <button class="btn btn-outline btn-sm" onclick="exportChat()" data-t="chat_export">Export Chat</button>
+      <button class="btn btn-outline btn-sm" onclick="clearChat()" data-t="chat_clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="chat-container" id="chatContainer">
+    <!-- Messages rendered here -->
+  </div>
+
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">What courses are available?</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">Who are the mentors?</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">Are courses really free?</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">Help me choose a course</button>
+    <button class="suggestion-chip" onclick="sendSuggestion(this)">Yaya zan fara?</button>
+  </div>
+
+  <div class="chat-input-bar">
+    <textarea class="chat-input" id="chatInput" placeholder="Ask me anything about SkillBridge..." rows="1"
+      onkeydown="handleInputKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="chat-send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/chatbot.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleInputKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function appendMessage(text, role, isTyping) {
+  const container = document.getElementById('chatContainer');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role + (isTyping ? ' typing-msg' : '');
+  if (role === 'bot') {
+    div.innerHTML = `<span class="chat-msg-avatar">🤖</span><div class="chat-msg-bubble">${isTyping ? '<span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>' : formatMessage(text)}</div>`;
+  } else {
+    div.innerHTML = `<div class="chat-msg-bubble">${formatMessage(text)}</div>`;
+  }
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function formatMessage(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n/g, '<br>');
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg || chatbot.isTyping) return;
+
+  // Hide suggestions
+  document.getElementById('chatSuggestions').style.display = 'none';
+
+  // Append user message
+  appendMessage(msg, 'user', false);
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Show typing indicator
+  const typingEl = appendMessage('', 'bot', true);
+
+  const reply = await chatbot.send(msg);
+
+  // Replace typing with actual response
+  typingEl.remove();
+  appendMessage(reply, 'bot', false);
+}
+
+function sendSuggestion(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  sendMessage();
+}
+
+function clearChat() {
+  if (confirm(t('chat_clear_confirm'))) {
+    chatbot.clearHistory();
+    document.getElementById('chatContainer').innerHTML = '';
+    document.getElementById('chatSuggestions').style.display = 'flex';
+    appendMessage(t('chat_cleared'), 'bot', false);
+  }
+}
+
+function exportChat() {
+  chatbot.exportHistory();
+}
+
+// Load existing history
+function loadHistory() {
+  const history = chatbot.history;
+  const container = document.getElementById('chatContainer');
+  if (history.length === 0) {
+    appendMessage(t('chat_greeting'), 'bot', false);
+  } else {
+    history.forEach(m => {
+      appendMessage(m.content, m.role === 'user' ? 'user' : 'bot', false);
+    });
+    document.getElementById('chatSuggestions').style.display = 'none';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  loadHistory();
+});
+</script>
+</body>
+</html>

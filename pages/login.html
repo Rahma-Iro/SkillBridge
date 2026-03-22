@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body class="auth-body">
+
+<nav class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🎓</span><span class="brand-name">SkillBridge</span></a>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-brand-block">
+      <div class="auth-logo">🎓</div>
+      <h2 class="auth-brand-title">SkillBridge</h2>
+      <p class="auth-brand-sub">Learn Practical Skills.<br>Change Your Life.</p>
+      <div class="auth-brand-features">
+        <div class="auth-feat">✅ 6 Free Vocational Courses</div>
+        <div class="auth-feat">🎓 Certificates of Completion</div>
+        <div class="auth-feat">👨‍🏫 Expert Mentors</div>
+        <div class="auth-feat">🤖 AI Learning Assistant</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h1 class="auth-title" data-t="login_title">Welcome Back</h1>
+      <p class="auth-subtitle" data-t="login_subtitle">Log in to continue your learning journey.</p>
+
+      <!-- Demo accounts -->
+      <div class="demo-section">
+        <div class="demo-label" data-t="demo_accounts">Try a Demo Account</div>
+        <div class="demo-btns">
+          <button class="btn btn-demo" onclick="fillDemo('learner')">
+            <span>👤</span>
+            <div><div class="demo-btn-title" data-t="demo_learner">Learner Demo</div><div class="demo-btn-hint" data-t="demo_hint">Auto-fills credentials</div></div>
+          </button>
+          <button class="btn btn-demo" onclick="fillDemo('teacher')">
+            <span>👨‍🏫</span>
+            <div><div class="demo-btn-title" data-t="demo_teacher">Teacher Demo</div><div class="demo-btn-hint" data-t="demo_hint">Auto-fills credentials</div></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-divider"><span>or log in with email</span></div>
+
+      <!-- Form -->
+      <div class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="email" data-t="login_email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="Enter your email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password" data-t="login_password">Password</label>
+          <input type="password" id="password" class="form-input" placeholder="Enter your password"/>
+        </div>
+
+        <div id="errorMsg" class="auth-error" style="display:none"></div>
+        <div id="successMsg" class="auth-success" style="display:none"></div>
+
+        <button class="btn btn-primary btn-block mt-8" onclick="handleLogin()" data-t="login_button">Log In</button>
+      </div>
+
+      <p class="auth-switch">
+        <span data-t="login_new">Don't have an account?</span>
+        <a href="register.html" data-t="login_register_link">Create one here</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function fillDemo(type) {
+  if (type === 'learner') {
+    document.getElementById('email').value = 'learner@demo.com';
+    document.getElementById('password').value = 'demo123';
+  } else {
+    document.getElementById('email').value = 'teacher@demo.com';
+    document.getElementById('password').value = 'demo123';
+  }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('successMsg').style.display = 'none';
+}
+function showSuccess(msg) {
+  const el = document.getElementById('successMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+function handleLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (!email || !password) { showError('Please enter your email and password.'); return; }
+
+  const res = auth.login(email, password);
+  if (!res.success) { showError(res.message); return; }
+
+  showSuccess(t('login_success'));
+  // Redirect: go back if came from somewhere, else go home
+  const redirect = new URLSearchParams(window.location.search).get('redirect');
+  setTimeout(() => {
+    window.location.href = redirect || '../index.html';
+  }, 1200);
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleLogin();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  // If already logged in, redirect
+  if (auth.isAuthenticated()) window.location.href = '../index.html';
+});
+</script>
+</body>
+</html>

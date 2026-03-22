@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register — SkillBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="../css/styles.css"/>
+</head>
+<body class="auth-body">
+
+<nav class="navbar scrolled">
+  <div class="nav-inner">
+    <a href="../index.html" class="nav-brand"><span class="brand-icon">🎓</span><span class="brand-name">SkillBridge</span></a>
+    <div class="nav-actions">
+      <div class="lang-select-wrap">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="en">🌐 EN</option>
+          <option value="ha">HA</option>
+          <option value="ff">FF</option>
+          <option value="crs">CRS</option>
+          <option value="nu">NU</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="auth-page">
+  <div class="auth-left">
+    <div class="auth-brand-block">
+      <div class="auth-logo">🎓</div>
+      <h2 class="auth-brand-title">Join SkillBridge</h2>
+      <p class="auth-brand-sub">Free vocational training for<br>Northern Nigeria.</p>
+      <div class="auth-brand-stats">
+        <div class="auth-stat"><span class="as-num">3,600+</span><span class="as-label">Active Learners</span></div>
+        <div class="auth-stat"><span class="as-num">6</span><span class="as-label">Expert Mentors</span></div>
+        <div class="auth-stat"><span class="as-num">100%</span><span class="as-label">Free</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card">
+      <h1 class="auth-title" data-t="register_title">Create Account</h1>
+      <p class="auth-subtitle" data-t="register_subtitle">Join thousands of learners across Northern Nigeria.</p>
+
+      <div class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="fullName" data-t="register_name">Full Name</label>
+          <input type="text" id="fullName" class="form-input" placeholder="Enter your full name"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email" data-t="register_email">Email Address</label>
+          <input type="email" id="email" class="form-input" placeholder="Enter your email"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password" data-t="register_password">Password</label>
+          <input type="password" id="password" class="form-input" placeholder="Create a password (min 6 chars)"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="confirmPw" data-t="register_confirm">Confirm Password</label>
+          <input type="password" id="confirmPw" class="form-input" placeholder="Re-enter your password"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-t="register_usertype">I am a...</label>
+          <div class="usertype-select">
+            <label class="usertype-option">
+              <input type="radio" name="usertype" value="learner" checked/>
+              <div class="usertype-card">
+                <span class="usertype-icon">👤</span>
+                <span class="usertype-label" data-t="register_learner">Learner</span>
+              </div>
+            </label>
+            <label class="usertype-option">
+              <input type="radio" name="usertype" value="teacher"/>
+              <div class="usertype-card">
+                <span class="usertype-icon">👨‍🏫</span>
+                <span class="usertype-label" data-t="register_teacher">Teacher / Mentor</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="errorMsg" class="auth-error" style="display:none"></div>
+        <div id="successMsg" class="auth-success" style="display:none"></div>
+
+        <button class="btn btn-primary btn-block mt-8" onclick="handleRegister()" data-t="register_button">Create Account</button>
+      </div>
+
+      <p class="auth-switch">
+        <span data-t="register_existing">Already have an account?</span>
+        <a href="login.html" data-t="register_login_link">Log in here</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+function setLanguage(lang) { localStorage.setItem('currentLanguage', lang); applyTranslations(); }
+function applyTranslations() {
+  const lang = localStorage.getItem('currentLanguage') || 'en';
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = (TRANSLATIONS[lang]?.[key]) || TRANSLATIONS['en'][key] || key;
+  });
+  if (document.getElementById('langSelect')) document.getElementById('langSelect').value = lang;
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('successMsg').style.display = 'none';
+}
+function showSuccess(msg) {
+  const el = document.getElementById('successMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+function handleRegister() {
+  const name = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirm = document.getElementById('confirmPw').value;
+  const type = document.querySelector('input[name="usertype"]:checked')?.value || 'learner';
+
+  if (!name) { showError('Please enter your full name.'); return; }
+  if (!email) { showError('Please enter your email address.'); return; }
+  if (password.length < 6) { showError('Password must be at least 6 characters.'); return; }
+  if (password !== confirm) { showError(t('passwords_no_match')); return; }
+
+  const res = auth.register(name, email, password, type);
+  if (!res.success) { showError(res.message); return; }
+
+  showSuccess(t('account_created'));
+  setTimeout(() => { window.location.href = '../index.html'; }, 1500);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleRegister(); });
+document.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
+  if (auth.isAuthenticated()) window.location.href = '../index.html';
+});
+</script>
+</body>
+</html>
